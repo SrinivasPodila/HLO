@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axzora Voice - AI Text to Speech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Combined CSS from style.css */
+        :root {
+            --primary-color: #4a6bff;
+            --secondary-color: #6c757d;
+            --text-color: #333;
+            --light-bg: #f8f9fa;
+            --white: #ffffff;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--white);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Typography */
+        h1, h2, h3, h4, h5, h6 {
+            margin-bottom: 1rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        h2 {
+            font-size: 2rem;
+            text-align: center;
+            margin: 3rem 0;
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        .primary-btn {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        .primary-btn:hover {
+            background-color: #3a5bd9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .secondary-btn {
+            background-color: var(--white);
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+
+        .secondary-btn:hover {
+            background-color: #f0f2ff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Header */
+        .tts-header {
+            background: linear-gradient(135deg, #6e45e2 0%, #89d4cf 100%);
+            color: white;
+            padding: 5rem 0 8rem;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* Logo Styles */
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            gap: 15px;
+        }
+
+        .logo-circle {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            animation: float 6s ease-in-out infinite;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo-icon {
+            font-size: 1.8rem;
+            color: white;
+            animation: bounce 2s infinite;
+        }
+
+        .logo-text {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #fff, #e0e0e0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Main Heading */
+        .main-heading {
+            font-size: 3.5rem;
+            margin: 1.5rem 0 3rem;
+            font-weight: 800;
+            position: relative;
+            display: inline-block;
+            min-height: 4.5rem;
+        }
+
+        .typing-text {
+            display: inline-block;
+            position: relative;
+            background: linear-gradient(90deg, #fff, #e0e0e0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            background: white;
+            margin-left: 4px;
+            animation: blink 0.7s infinite;
+            vertical-align: baseline;
+            height: 3rem;
+            position: relative;
+            top: 0.5rem;
+        }
+
+        /* Pulse Circle */
+        .pulse-circle {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: pulse 4s infinite;
+            z-index: 0;
+        }
+
+        /* Sound Wave */
+        .sound-wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 5px;
+            padding-bottom: 20px;
+            z-index: 1;
+        }
+
+        .sound-wave .bar {
+            width: 8px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+            animation: soundWave 1.5s ease-in-out infinite alternate;
+        }
+
+        .sound-wave .bar:nth-child(1) { animation-delay: 0s; height: 20px; }
+        .sound-wave .bar:nth-child(2) { animation-delay: 0.2s; height: 40px; }
+        .sound-wave .bar:nth-child(3) { animation-delay: 0.4s; height: 60px; }
+        .sound-wave .bar:nth-child(4) { animation-delay: 0.6s; height: 30px; }
+        .sound-wave .bar:nth-child(5) { animation-delay: 0.8s; height: 50px; }
+
+        /* Developer Credit */
+        .developer-credit {
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            position: relative;
+            z-index: 2;
+        }
+
+        .dev-name {
+            font-weight: 600;
+            background: linear-gradient(90deg, #ff9a9e 0%, #fad0c4 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: colorChange 5s infinite alternate;
+        }
+
+        /* Floating Elements */
+        .floating-elements {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .float-icon {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 1.5rem;
+            animation: float 15s infinite linear;
+        }
+
+        .float-icon:nth-child(1) { top: 20%; left: 10%; animation-duration: 20s; }
+        .float-icon:nth-child(2) { top: 60%; left: 80%; animation-duration: 25s; animation-delay: -5s; }
+        .float-icon:nth-child(3) { top: 40%; left: 50%; animation-duration: 30s; }
+
+        /* Converter Section */
+        #converter {
+            margin-top: 2rem;
+            position: relative;
+            z-index: 10;
+            margin-bottom: 4rem;
+        }
+
+        .converter-box {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 2rem;
+        }
+
+        .text-input {
+            display: flex;
+            flex-direction: column;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 1rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+            margin-bottom: 0.5rem;
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 0.875rem;
+            color: var(--secondary-color);
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .control-group label {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        select, input[type="range"] {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+
+        .range-group {
+            position: relative;
+        }
+
+        .range-group span {
+            font-weight: 400;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 4rem 0;
+            background-color: var(--light-bg);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .feature-card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            text-align: center;
+            transition: var(--transition);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-card i {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 1rem;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 4rem 0 0;
+            margin-top: 4rem;
+        }
+
+        .footer-about {
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            text-align: center;
+        }
+
+        .footer-about h3 {
+            color: #fff;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .footer-about p {
+            color: #bdc3c7;
+            margin-bottom: 2rem;
+            line-height: 1.8;
+            font-size: 1.1rem;
+        }
+
+        .footer-features {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .footer-features span {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.5rem 1.2rem;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .footer-features i {
+            color: #6e45e2;
+            margin-right: 8px;
+            font-size: 1.1rem;
+        }
+
+        .footer-features span:hover {
+            background: rgba(110, 69, 226, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding: 1.5rem 0;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+            color: #95a5a6;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.5; }
+            50% { transform: translate(-50%, -50%) scale(1); opacity: 0.2; }
+            100% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.5; }
+        }
+
+        @keyframes soundWave {
+            0% { height: 10px; }
+            100% { height: 60px; }
+        }
+
+        @keyframes colorChange {
+            0% { color: #ff9a9e; }
+            25% { color: #fad0c4; }
+            50% { color: #a18cd1; }
+            75% { color: #fbc2eb; }
+            100% { color: #6e45e2; }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .converter-box {
+                grid-template-columns: 1fr;
+            }
+            
+            .main-heading {
+                font-size: 2.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-heading {
+                font-size: 2rem;
+            }
+            
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <header class="tts-header">
+            <div class="container">
+                <div class="logo-container">
+                    <div class="logo-circle">
+                        <i class="fas fa-volume-up logo-icon"></i>
+                    </div>
+                    <h1 class="logo-text">Text to Speech</h1>
+                </div>
+                <h1 class="main-heading">
+                    <span class="typing-text">Convert Text to Speech</span>
+                    <span class="cursor"></span>
+                </h1>
+                <p class="subtitle">Transform your text into natural-sounding speech with our AI-powered text-to-speech technology.</p>
+                <div class="pulse-circle"></div>
+                <div class="floating-elements">
+                    <i class="fas fa-comment-dots float-icon"></i>
+                    <i class="fas fa-headphones float-icon"></i>
+                    <i class="fas fa-microphone float-icon"></i>
+                </div>
+                <div class="sound-wave">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+                <div class="developer-credit">
+                    <span class="dev-text">Developed by </span>
+                    <span class="dev-name">Srinivas</span>
+                </div>
+            </div>
+        </header>
+    </header>
+
+    <main>
+        <section id="converter" class="container">
+            <div class="converter-box">
+                <div class="text-input">
+                    <textarea id="text-to-speech" placeholder="Type or paste your text here..."></textarea>
+                    <div class="char-count"><span id="char-count">0</span>/20,000 characters</div>
+                </div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="voice-select">Select Voice</label>
+                        <select id="voice-select">
+                            <option value="">Loading voices...</option>
+                        </select>
+                    </div>
+                    <div class="control-group range-group">
+                        <label for="rate">Speed: <span id="rate-value">1.0</span>x</label>
+                        <input type="range" id="rate" min="0.5" max="2" step="0.1" value="1">
+                    </div>
+                    <div class="control-group range-group">
+                        <label for="pitch">Pitch: <span id="pitch-value">1.0</span></label>
+                        <input type="range" id="pitch" min="0.5" max="2" step="0.1" value="1">
+                    </div>
+                    <div class="action-buttons">
+                        <button id="play-btn" class="btn primary-btn">
+                            <i class="fas fa-play"></i> Play
+                        </button>
+                        <button id="download-btn" class="btn secondary-btn" disabled>
+                            <i class="fas fa-download"></i> Download MP3
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="container">
+                <h2>Why Choose Our Text to Speech?</h2>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <i class="fas fa-robot"></i>
+                        <h3>AI-Powered</h3>
+                        <p>Advanced AI technology for natural-sounding speech synthesis.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i fa-language></i>
+                        <h3>Multiple Voices</h3>
+                        <p>Choose from a variety of high-quality voices.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <h3>Fast & Easy</h3>
+                        <p>Convert text to speech in seconds with our simple interface.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-about">
+                <h3>About Axzora Voice</h3>
+                <p>Transform your text into natural-sounding speech with our advanced AI-powered text-to-speech technology. Perfect for content creators, developers, and anyone who needs high-quality voice synthesis.</p>
+                <div class="footer-features">
+                    <span><i class="fas fa-check-circle"></i> High Quality Voices</span>
+                    <span><i class="fas fa-check-circle"></i> Easy to Use</span>
+                    <span><i class="fas fa-check-circle"></i> Natural Sounding</span>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Text to Speech. All rights reserved. Developed by <span class="dev-name">Srinivas</span></p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Combined JavaScript from animations.js
+        document.addEventListener('DOMContentLoaded', function() {
+            // Typing animation
+            const textElement = document.querySelector('.typing-text');
+            const cursor = document.querySelector('.cursor');
+            const texts = [
+                'Convert Text to Speech',
+                'Listen to Your Content',
+                'AI-Powered Voices',
+                'Multiple Languages',
+                'Natural Sounding'
+            ];
+            
+            let textIndex = 0;
+            let charIndex = 0;
+            let isDeleting = false;
+            let typingSpeed = 100;
+            let deleteSpeed = 50;
+            let pauseTime = 2000;
+            
+            function type() {
+                const currentText = texts[textIndex];
+                
+                if (isDeleting) {
+                    // Delete text
+                    textElement.textContent = currentText.substring(0, charIndex - 1);
+                    charIndex--;
+                    typingSpeed = deleteSpeed;
+                } else {
+                    // Type text
+                    textElement.textContent = currentText.substring(0, charIndex + 1);
+                    charIndex++;
+                    typingSpeed = 100;
+                }
+                
+                // Check if text is fully typed
+                if (!isDeleting && charIndex === currentText.length) {
+                    // Pause at end of text
+                    typingSpeed = pauseTime;
+                    isDeleting = true;
+                } else if (isDeleting && charIndex === 0) {
+                    // Move to next text
+                    isDeleting = false;
+                    textIndex = (textIndex + 1) % texts.length;
+                }
+                
+                // Set speed for next frame
+                setTimeout(type, typingSpeed);
+            }
+            
+            // Start the typing animation after a short delay
+            setTimeout(type, 1000);
+            
+            // Cursor blink animation
+            setInterval(() => {
+                cursor.style.opacity = cursor.style.opacity === '0' ? '1' : '0';
+            }, 500);
+            
+            // Animate sound wave bars
+            const bars = document.querySelectorAll('.sound-wave .bar');
+            setInterval(() => {
+                bars.forEach(bar => {
+                    const randomHeight = Math.floor(Math.random() * 60) + 10;
+                    bar.style.height = `${randomHeight}px`;
+                });
+            }, 300);
+        });
+
+        // Combined JavaScript from voices.js
+        function VoiceManager() {
+            this.voices = [];
+            this.synth = window.speechSynthesis;
+            this.voiceSelect = document.getElementById('voice-select');
+            this.initialized = false;
+
+            this.init = function() {
+                if (this.synth.onvoiceschanged !== undefined) {
+                    this.synth.onvoiceschanged = this.loadVoices.bind(this);
+                }
+                this.loadVoices();
+            };
+
+            this.loadVoices = function() {
+                console.log('Loading voices...');
+                this.voices = this.synth.getVoices();
+                
+                if (this.voices.length === 0) {
+                    console.warn('No voices available. Retrying...');
+                    setTimeout(this.loadVoices.bind(this), 500);
+                    return;
+                }
+                
+                console.log('Found', this.voices.length, 'voices');
+                this.populateVoiceList();
+                this.initialized = true;
+            };
+
+            this.populateVoiceList = function() {
+                if (!this.voiceSelect) return;
+                
+                const currentVoice = this.voiceSelect.value;
+                this.voiceSelect.innerHTML = '<option value="">Select a voice...</option>';
+                
+                const voices = this.voices
+                    .filter(voice => {
+                        const lang = voice.lang.toLowerCase();
+                        return lang.startsWith('en-us') || lang.startsWith('en-gb');
+                    })
+                    .sort((a, b) => {
+                        const langA = a.lang.toLowerCase();
+                        const langB = b.lang.toLowerCase();
+                        
+                        if (langA.includes('us') && !langB.includes('us')) return -1;
+                        if (!langA.includes('us') && langB.includes('us')) return 1;
+                        
+                        return a.name.localeCompare(b.name);
+                    });
+                
+                voices.forEach(voice => {
+                    const option = document.createElement('option');
+                    option.value = voice.voiceURI;
+                    option.textContent = `${voice.name} (${voice.lang})`;
+                    this.voiceSelect.appendChild(option);
+                });
+                
+                if (currentVoice && this.voiceSelect.querySelector(`option[value="${currentVoice}"]`)) {
+                    this.voiceSelect.value = currentVoice;
+                } else if (voices.length > 0) {
+                    this.voiceSelect.selectedIndex = 1;
+                }
+            };
+
+            this.getSelectedVoice = function() {
+                if (!this.initialized) {
+                    this.voices = this.synth.getVoices();
+                }
+                
+                const selectedVoiceURI = this.voiceSelect ? this.voiceSelect.value : '';
+                if (selectedVoiceURI) {
+                    const voice = this.voices.find(v => v.voiceURI === selectedVoiceURI);
+                    if (voice) return voice;
+                }
+                
+                return this.voices.find(v => v.lang.toLowerCase().startsWith('en-us')) ||
+                       this.voices.find(v => v.lang.toLowerCase().startsWith('en-gb')) ||
+                       this.voices[0] || null;
+            };
+        }
+
+        // Combined JavaScript from script.js
+        document.addEventListener('DOMContentLoaded', function() {
+            const textInput = document.getElementById('text-to-speech');
+            const rateInput = document.getElementById('rate');
+            const rateValue = document.getElementById('rate-value');
+            const pitchInput = document.getElementById('pitch');
+            const pitchValue = document.getElementById('pitch-value');
+            const playBtn = document.getElementById('play-btn');
+            const downloadBtn = document.getElementById('download-btn');
+            const charCount = document.getElementById('char-count');
+            
+            const synth = window.speechSynthesis;
+            let audioChunks = [];
+            let mediaRecorder;
+            let audioBlob;
+            
+            // Initialize voice manager
+            window.voiceManager = new VoiceManager();
+            window.voiceManager.init();
+            
+            function updateCharCount() {
+                const count = textInput.value.length;
+                charCount.textContent = count.toLocaleString();
+                
+                if (count > 20000) {
+                    charCount.style.color = '#e74c3c';
+                } else if (count > 15000) {
+                    charCount.style.color = '#f39c12';
+                } else {
+                    charCount.style.color = '';
+                }
+            }
+            
+            function speak() {
+                synth.cancel();
+
+                if (textInput.value.trim() === '') {
+                    alert('Please enter some text to speak');
+                    return;
+                }
+
+                const voice = window.voiceManager ? window.voiceManager.getSelectedVoice() : null;
+                
+                if (!voice) {
+                    alert('No voices available. Please try again in a moment.');
+                    return;
+                }
+
+                const utterance = new SpeechSynthesisUtterance(textInput.value);
+                utterance.voice = voice;
+                utterance.rate = parseFloat(rateInput.value) || 1.0;
+                utterance.pitch = parseFloat(pitchInput.value) || 1.0;
+                
+                console.log('Speaking with voice:', voice.name, voice.lang);
+                synth.speak(utterance);
+                
+                downloadBtn.disabled = false;
+            }
+            
+            function downloadAudio() {
+                if (!audioBlob) {
+                    alert('Please generate speech first by clicking the Play button.');
+                    return;
+                }
+                
+                const url = URL.createObjectURL(audioBlob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'axzora-voice-' + new Date().toISOString().slice(0, 10) + '.mp3';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+            
+            // Event Listeners
+            rateInput.addEventListener('input', () => {
+                rateValue.textContent = rateInput.value;
+            });
+            
+            pitchInput.addEventListener('input', () => {
+                pitchValue.textContent = pitchInput.value;
+            });
+            
+            playBtn.addEventListener('click', speak);
+            downloadBtn.addEventListener('click', downloadAudio);
+            textInput.addEventListener('input', updateCharCount);
+            
+            // Initialize character count
+            updateCharCount();
+        });
+    </script>
+</body>
+</html>
